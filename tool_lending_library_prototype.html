@@ -299,6 +299,50 @@
     }
     .btn-danger-outline:hover:not(:disabled) { background: #fdf2f0; }
 
+
+    .btn-danger {
+      background: #c4382e;
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) { background: #a52e25; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover:not(:disabled) { background: var(--surface-muted); border-color: #9e9a90; }
+    .icon-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .icon-btn svg { width: 16px; height: 16px; }
+    .icon-btn.icon-danger { color: var(--red-text); border-color: #dfb4af; }
+    .icon-btn.icon-danger:hover:not(:disabled) { background: #fdf2f0; }
+    .icon-btn.icon-success { color: var(--green-text); border-color: #a9d3b8; }
+    .icon-btn.icon-success:hover:not(:disabled) { background: var(--green-bg); }
+    th.th-center, td.td-center { text-align: center; }
+
+    .input-with-btn { display: flex; gap: 8px; }
+    .input-with-btn input { flex: 1; min-width: 0; }
+
+    .pie-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .pie-wrap svg { width: 170px; height: 170px; flex: none; }
+    .pie-slice { stroke: #fff; stroke-width: 1.5; transition: opacity 0.15s; }
+    .pie-slice:hover { opacity: 0.82; }
+    .pie-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 160px; }
+    .pie-legend li { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+    .pie-legend li:last-child { border-bottom: none; }
+    .pie-swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+    .pie-legend .pie-count { margin-left: auto; font-weight: 700; }
+    .pie-legend .pie-pct { color: var(--text-muted); font-size: 0.8rem; width: 40px; text-align: right; }
+
     .btn-sm {
       padding: 6px 12px;
       font-size: 0.84rem;
@@ -2100,32 +2144,32 @@
 
         <div class="grid-3">
           <div class="card">
-            <div class="card-title">Checkout &amp; Eligibility (E1, E2)</div>
+            <div class="card-title">Checkout &amp; Eligibility</div>
             <p class="small muted">Verify County Library card, waiver, 18+ photo ID, and scan tool barcodes for up to 14 days.</p>
             <button class="btn btn-primary" onclick="startCheckoutFlow()">Process checkout</button>
           </div>
           <div class="card">
-            <div class="card-title">Return &amp; Inspection (E3, E10)</div>
+            <div class="card-title">Return &amp; Inspection</div>
             <p class="small muted">Scan returned tools, inspect kit components, and flag damaged units out of service.</p>
             <button class="btn btn-primary" onclick="startReturnFlow()">Process return</button>
           </div>
           <div class="card">
-            <div class="card-title">Review Renewals (E4)</div>
+            <div class="card-title">Review Renewals</div>
             <p class="small muted">${pendingRenewals.length} pending renewal request${pendingRenewals.length === 1 ? "" : "s"} waiting for staff approval or denial.</p>
             <button class="btn btn-secondary" onclick="navigate('staff_renewals')">Review renewals</button>
           </div>
           <div class="card">
-            <div class="card-title">Inventory Management (E5, E10)</div>
+            <div class="card-title">Inventory Management</div>
             <p class="small muted">Add new tools, edit details, flag maintenance issues, or retire worn-out units.</p>
             <button class="btn btn-secondary" onclick="navigate('staff_inventory')">Manage inventory</button>
           </div>
           <div class="card">
-            <div class="card-title">Unreturned &amp; Payments (E7, E8)</div>
+            <div class="card-title">Unreturned &amp; Payments</div>
             <p class="small muted">Track overdue loans, inspect patron accounts, and record in-person fee payments.</p>
             <button class="btn btn-secondary" onclick="navigate('staff_unreturned')">View unreturned &amp; accounts</button>
           </div>
           <div class="card">
-            <div class="card-title">Library Reports (E9)</div>
+            <div class="card-title">Library Reports</div>
             <p class="small muted">Generate live reports for active loans, overdue tools, tools in repair, and most borrowed.</p>
             <button class="btn btn-secondary" onclick="navigate('staff_reports')">Open reports</button>
           </div>
@@ -2580,8 +2624,8 @@
                         <td>${formatDateShort(l.dueDate)}</td>
                         <td>${wl > 0 ? `<span class="badge badge-amber">${wl} waiting</span>` : `<span class="badge badge-green">None</span>`}</td>
                         <td style="display:flex; gap:8px;">
-                          <button class="btn btn-primary btn-sm" ${wl > 0 ? "disabled" : ""} onclick="approveRenewal('${l.id}')">Approve (+${l.originalDays || 14}d)</button>
-                          <button class="btn btn-secondary btn-sm" onclick="openDenyRenewalModal('${l.id}')">Deny</button>
+                          <button class="btn btn-secondary btn-sm" ${wl > 0 ? "disabled" : ""} onclick="approveRenewal('${l.id}')">Approve (+${l.originalDays || 14}d)</button>
+                          <button class="btn btn-danger btn-sm" onclick="openDenyRenewalModal('${l.id}')">Deny</button>
                         </td>
                       </tr>
                     `;
@@ -2635,6 +2679,66 @@
     }
 
     // --- STAFF INVENTORY (E5 + E10) ---
+    const ICONS = {
+      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>`,
+      retire: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+      restore: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
+    };
+
+    function iconBtn(kind, title, onclick, extraClass = "", disabled = false) {
+      return `<button type="button" class="icon-btn ${extraClass}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}" ${disabled ? "disabled" : ""} onclick="${onclick}">${ICONS[kind]}</button>`;
+    }
+
+    // Pie chart (inline SVG, no external libraries). Redrawn from live state on every render().
+    function renderInventoryPie(counts) {
+      const slices = [
+        { label: "Available",      value: counts.avail,   color: "#2f9e5f" },
+        { label: "Checked out",    value: counts.out,     color: "#3b76c9" },
+        { label: "Out of service", value: counts.oos,     color: "#c4382e" },
+        { label: "Retired",        value: counts.retired, color: "#9a9a92" }
+      ];
+      const total = slices.reduce((s, x) => s + x.value, 0);
+      const cx = 100, cy = 100, r = 92;
+      const pct = v => total ? Math.round((v / total) * 100) : 0;
+
+      let shapes = "";
+      const nonZero = slices.filter(s => s.value > 0);
+      if (total === 0) {
+        shapes = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#eae8e2"/>`;
+      } else if (nonZero.length === 1) {
+        // A single 360° arc can't be drawn as a path, so use a full circle.
+        const s = nonZero[0];
+        shapes = `<circle class="pie-slice" cx="${cx}" cy="${cy}" r="${r}" fill="${s.color}"><title>${s.label}: ${s.value} (100%)</title></circle>`;
+      } else {
+        let angle = -Math.PI / 2;
+        nonZero.forEach(s => {
+          const sweep = (s.value / total) * Math.PI * 2;
+          const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+          const x2 = cx + r * Math.cos(angle + sweep), y2 = cy + r * Math.sin(angle + sweep);
+          const large = sweep > Math.PI ? 1 : 0;
+          shapes += `<path class="pie-slice" d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${s.color}"><title>${s.label}: ${s.value} (${pct(s.value)}%)</title></path>`;
+          angle += sweep;
+        });
+      }
+
+      return `
+        <div class="pie-wrap">
+          <svg viewBox="0 0 200 200" role="img" aria-label="Unit status breakdown: ${slices.map(s => s.value + " " + s.label.toLowerCase()).join(", ")}">${shapes}</svg>
+          <ul class="pie-legend">
+            ${slices.map(s => `
+              <li>
+                <span class="pie-swatch" style="background:${s.color};"></span>
+                <span>${s.label}</span>
+                <span class="pie-count">${s.value}</span>
+                <span class="pie-pct">${pct(s.value)}%</span>
+              </li>`).join("")}
+            <li style="font-weight:700;"><span class="pie-swatch" style="background:transparent;"></span><span>Total units</span><span class="pie-count">${total}</span><span class="pie-pct"></span></li>
+          </ul>
+        </div>
+      `;
+    }
+
     function renderStaffInventory() {
       const total = state.units.length;
       const avail = state.units.filter(u => u.status === "Available").length;
@@ -2645,7 +2749,7 @@
       return `
         <div class="page-header">
           <h1 class="page-title">Inventory</h1>
-          <div class="small muted">${total} units · ${avail} available · ${out} checked out · ${oos} out of service · ${retired} retired</div>
+          <button class="btn btn-primary" onclick="openAddToolModal()">+ Add tool</button>
         </div>
 
         <div class="split-inventory">
@@ -2668,7 +2772,7 @@
                   ${expanded ? `
                     <div class="table-wrap" style="margin-top:12px;">
                       <table>
-                        <thead><tr><th>Unit ID</th><th>Barcode</th><th>Status</th><th>Actions</th></tr></thead>
+                        <thead><tr><th>Unit ID</th><th>Barcode</th><th>Status</th><th class="th-center">Edit</th><th class="th-center">Flag</th><th class="th-center">Retire</th></tr></thead>
                         <tbody>
                           ${units.map(u => {
                             const statusBadge =
@@ -2676,6 +2780,12 @@
                               u.status === "Checked out" ? `<span class="badge badge-blue">Checked out</span>` :
                               u.status === "Out of service" ? `<span class="badge badge-red">Out of service</span>` :
                               `<span class="badge badge-gray">Retired</span>`;
+                            const flagCell =
+                              u.status === "Available" ? iconBtn("flag", "Flag out of service", `openFlagOosModal('${u.id}')`) :
+                              u.status === "Out of service" ? iconBtn("restore", "Mark in service", `markUnitInService('${u.id}')`, "icon-success") : "";
+                            const retireCell = u.status !== "Retired"
+                              ? iconBtn("retire", u.status === "Checked out" ? "Return it before retiring" : "Retire unit", `retireUnit('${u.id}')`, "icon-danger", u.status === "Checked out")
+                              : "";
                             return `
                               <tr>
                                 <td><code>${escapeHtml(u.id)}</code></td>
@@ -2684,17 +2794,9 @@
                                   ${statusBadge}
                                   ${u.note ? `<div class="small muted" style="margin-top:4px; max-width:200px;">${escapeHtml(u.note)}</div>` : ""}
                                 </td>
-                                <td>
-                                  <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                    <button class="btn btn-secondary btn-sm" onclick="openEditToolModal('${t.id}')">Edit</button>
-                                    ${u.status === "Available" ? `<button class="btn btn-secondary btn-sm" onclick="openFlagOosModal('${u.id}')">Flag out of service</button>` : ""}
-                                    ${u.status === "Out of service" ? `<button class="btn btn-primary btn-sm" onclick="markUnitInService('${u.id}')">Mark in service</button>` : ""}
-                                    ${u.status !== "Retired" ? `
-                                      <button class="btn btn-secondary btn-sm" ${u.status === "Checked out" ? "disabled" : ""} onclick="retireUnit('${u.id}')">Retire</button>
-                                    ` : ""}
-                                  </div>
-                                  ${u.status === "Checked out" ? `<div class="small muted" style="font-size:0.76rem; margin-top:3px;">Return it before retiring</div>` : ""}
-                                </td>
+                                <td class="td-center">${iconBtn("edit", "Edit tool", `openEditToolModal('${t.id}')`)}</td>
+                                <td class="td-center">${flagCell}</td>
+                                <td class="td-center">${retireCell}</td>
                               </tr>
                             `;
                           }).join("")}
@@ -2708,49 +2810,86 @@
           </div>
 
           <div class="card">
-            <div class="card-title">Add tool</div>
-            <form onsubmit="handleAddTool(event)">
-              <div class="form-group">
-                <label class="field-label">Tool name</label>
-                <input type="text" id="add-name" placeholder="e.g. Tile saw" required />
-              </div>
-              <div class="form-group">
-                <label class="field-label">Category</label>
-                <select id="add-cat">
-                  <option>Power tools</option>
-                  <option>Hand tools</option>
-                  <option>Yard and garden</option>
-                  <option>Automotive &amp; Plumbing</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="field-label">Fee class</label>
-                <select id="add-fee">
-                  <option value="standard">Standard ($1 per day)</option>
-                  <option value="high">High-demand ($3 per day)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="field-label">Replacement value ($)</label>
-                <input type="number" id="add-val" min="5" value="85" required />
-              </div>
-              <label class="checkbox-row" style="margin-bottom:14px;">
-                <input type="checkbox" id="add-kit" />
-                <span>This tool is a kit</span>
-              </label>
-              <div class="form-group">
-                <label class="field-label">Unit ID</label>
-                <input type="text" id="add-uid" placeholder="e.g. TS-02" required />
-              </div>
-              <div class="form-group">
-                <label class="field-label">Barcode</label>
-                <input type="text" id="add-bc" placeholder="e.g. BC-TS-002" required />
-              </div>
-              <button type="submit" class="btn btn-primary btn-block">Add to inventory</button>
-            </form>
+            <div class="card-title">Unit status</div>
+            ${renderInventoryPie({ avail, out, oos, retired })}
           </div>
         </div>
       `;
+    }
+
+    function openAddToolModal() {
+      openModal(`
+        <h2 class="card-title">Add tool</h2>
+        <form onsubmit="handleAddTool(event)">
+          <div class="form-group">
+            <label class="field-label">Tool name</label>
+            <input type="text" id="add-name" placeholder="e.g. Tile saw" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Category</label>
+            <select id="add-cat">
+              <option>Power tools</option>
+              <option>Hand tools</option>
+              <option>Yard and garden</option>
+              <option>Automotive &amp; Plumbing</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Fee class</label>
+            <select id="add-fee">
+              <option value="standard">Standard ($1 per day)</option>
+              <option value="high">High-demand ($3 per day)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Replacement value ($)</label>
+            <input type="number" id="add-val" min="5" value="85" required />
+          </div>
+          <label class="checkbox-row" style="margin-bottom:14px;">
+            <input type="checkbox" id="add-kit" />
+            <span>This tool is a kit</span>
+          </label>
+          <div class="form-group">
+            <label class="field-label">Unit ID</label>
+            <input type="text" id="add-uid" placeholder="e.g. TS-02" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Barcode</label>
+            <div class="input-with-btn">
+              <input type="text" id="add-bc" placeholder="e.g. BC-TS-002" required />
+              <button type="button" class="btn btn-secondary" onclick="generateBarcode()">Generate</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add to inventory</button>
+          </div>
+        </form>
+      `);
+    }
+
+    // Builds a barcode in the same BC-<PREFIX>-<NNN> format as existing units and
+    // guarantees it doesn't collide with a barcode already in inventory.
+    function generateBarcode() {
+      const uid = document.getElementById("add-uid").value.trim().toUpperCase();
+      const name = document.getElementById("add-name").value.trim().toUpperCase();
+      let prefix = "";
+      if (uid.includes("-")) {
+        prefix = uid.split("-")[0].replace(/[^A-Z0-9]/g, "");
+      }
+      if (!prefix) {
+        const words = name.replace(/[^A-Z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+        prefix = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "XX").slice(0, 2);
+      }
+      const taken = new Set(state.units.map(u => u.barcode.toUpperCase()));
+      let n = 1;
+      state.units.forEach(u => {
+        const m = u.barcode.toUpperCase().match(new RegExp("^BC-" + prefix + "-(\\d+)$"));
+        if (m) n = Math.max(n, parseInt(m[1], 10) + 1);
+      });
+      let code = `BC-${prefix}-${String(n).padStart(3, "0")}`;
+      while (taken.has(code)) { n++; code = `BC-${prefix}-${String(n).padStart(3, "0")}`; }
+      document.getElementById("add-bc").value = code;
     }
 
     function handleAddTool(e) {
@@ -2779,6 +2918,7 @@
       state.units.push({ id: uid, toolTypeId: existingType.id, barcode: bc, status: "Available", note: "" });
       ui.expandedInvGroups[existingType.id] = true;
       saveState();
+      closeModal();
       render();
       showToast(`Added ${name} (${uid}) to inventory.`);
     }
@@ -2874,56 +3014,62 @@
     // --- STAFF RESERVATIONS & WAITLISTS (E6) ---
     function renderStaffReservations() {
       return `
-        <h1 class="page-title" style="margin-bottom:20px;">Reservations &amp; waitlists</h1>
+        <div class="page-header">
+          <h1 class="page-title">Reservations &amp; waitlists</h1>
+          <button class="btn btn-primary" onclick="openStaffReserveModal()">+ Reserve on behalf of patron</button>
+        </div>
 
-        <div class="grid-2" style="align-items:start;">
-          <div class="card">
-            <div class="card-title">Active holds &amp; waitlists (${state.reservations.length})</div>
-            ${state.reservations.length === 0 ? `<p class="small muted">No active reservations or waitlists.</p>` : `
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Tool</th><th>Patron</th><th>Status</th><th>Action</th></tr></thead>
-                  <tbody>
-                    ${state.reservations.map(r => `
-                      <tr>
-                        <td><strong>${escapeHtml(getToolType(r.toolTypeId).name)}</strong></td>
-                        <td>${escapeHtml(getPatron(r.patronId).name)}</td>
-                        <td>
-                          <span class="badge ${r.status === "Ready for pickup" ? "badge-green" : "badge-amber"}">${escapeHtml(r.status)}</span>
-                          ${r.pickupBy ? `<div class="small muted">By ${formatDateShort(r.pickupBy)}</div>` : ""}
-                        </td>
-                        <td><button class="btn btn-secondary btn-sm" onclick="cancelReservation('${r.id}')">Cancel</button></td>
-                      </tr>
-                    `).join("")}
-                  </tbody>
-                </table>
-              </div>
-            `}
-          </div>
-
-          <div class="card">
-            <div class="card-title">Reserve on behalf of patron</div>
-            <form onsubmit="staffCreateReservation(event)">
-              <div class="form-group">
-                <label class="field-label">Select Patron</label>
-                <select id="sres-patron">
-                  ${state.patrons.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.cardNumber})</option>`).join("")}
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="field-label">Select Tool Type</label>
-                <select id="sres-tool">
-                  ${state.toolTypes.filter(t => getUnitsForType(t.id).length > 0).map(t => {
-                    const av = getAvailableUnitsForType(t.id).length;
-                    return `<option value="${t.id}">${escapeHtml(t.name)} (${av > 0 ? av + " available" : "Waitlist"})</option>`;
-                  }).join("")}
-                </select>
-              </div>
-              <button type="submit" class="btn btn-primary">Create reservation / add to waitlist</button>
-            </form>
-          </div>
+        <div class="card">
+          <div class="card-title">Active holds &amp; waitlists (${state.reservations.length})</div>
+          ${state.reservations.length === 0 ? `<p class="small muted">No active reservations or waitlists.</p>` : `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tool</th><th>Patron</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${state.reservations.map(r => `
+                    <tr>
+                      <td><strong>${escapeHtml(getToolType(r.toolTypeId).name)}</strong></td>
+                      <td>${escapeHtml(getPatron(r.patronId).name)}</td>
+                      <td>
+                        <span class="badge ${r.status === "Ready for pickup" ? "badge-green" : "badge-amber"}">${escapeHtml(r.status)}</span>
+                        ${r.pickupBy ? `<div class="small muted">By ${formatDateShort(r.pickupBy)}</div>` : ""}
+                      </td>
+                      <td><button class="btn btn-danger btn-sm" onclick="cancelReservation('${r.id}')">Cancel</button></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `}
         </div>
       `;
+    }
+
+    function openStaffReserveModal() {
+      openModal(`
+        <h2 class="card-title">Reserve on behalf of patron</h2>
+        <form onsubmit="staffCreateReservation(event)">
+          <div class="form-group">
+            <label class="field-label">Select Patron</label>
+            <select id="sres-patron">
+              ${state.patrons.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.cardNumber})</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Select Tool Type</label>
+            <select id="sres-tool">
+              ${state.toolTypes.filter(t => getUnitsForType(t.id).length > 0).map(t => {
+                const av = getAvailableUnitsForType(t.id).length;
+                return `<option value="${t.id}">${escapeHtml(t.name)} (${av > 0 ? av + " available" : "Waitlist"})</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create reservation / add to waitlist</button>
+          </div>
+        </form>
+      `);
     }
 
     function staffCreateReservation(e) {
@@ -2941,6 +3087,7 @@
         pickupBy: status === "Ready for pickup" ? addDays(TODAY, 3) : null
       });
       saveState();
+      closeModal();
       render();
       showToast(`Created ${status} entry for ${getPatron(patronId).name}.`);
     }
